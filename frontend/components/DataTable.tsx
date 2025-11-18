@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { VehicleData } from "@/types";
 
 interface DataTableProps {
@@ -11,7 +11,13 @@ export default function DataTable({ data }: DataTableProps) {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 5;
 
-  const totalPages = Math.ceil(data.length / itemsPerPage);
+  // Reset ke halaman 1 saat data berubah
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [data]);
+
+  // Total halaman minimal = 1
+  const totalPages = Math.max(1, Math.ceil(data.length / itemsPerPage));
 
   const paginatedData = data.slice(
     (currentPage - 1) * itemsPerPage,
@@ -39,21 +45,32 @@ export default function DataTable({ data }: DataTableProps) {
           </thead>
 
           <tbody className="divide-y divide-[#1F2A37]">
-            {paginatedData.map((row) => (
-              <tr key={row.id} className="hover:bg-[#161B22] transition">
-                <td className="px-4 py-3 text-sm text-gray-300">{row.name}</td>
-                <td className="px-4 py-3 text-sm text-gray-300">{row.driver}</td>
-                <td className="px-4 py-3 text-sm text-gray-300">{row.route}</td>
-                <td className="px-4 py-3 text-sm text-gray-300">
-                  {row.speed} km/h
-                </td>
-                <td className="px-4 py-3 text-sm text-gray-300">
-                  {row.timestamp
-                    ? new Date(row.timestamp).toLocaleString()
-                    : "—"}
+            {paginatedData.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="text-center py-6 text-gray-400 text-sm"
+                >
+                  No data found
                 </td>
               </tr>
-            ))}
+            ) : (
+              paginatedData.map((row) => (
+                <tr key={row.id} className="hover:bg-[#161B22] transition">
+                  <td className="px-4 py-3 text-sm text-gray-300">{row.name}</td>
+                  <td className="px-4 py-3 text-sm text-gray-300">{row.driver}</td>
+                  <td className="px-4 py-3 text-sm text-gray-300">{row.route}</td>
+                  <td className="px-4 py-3 text-sm text-gray-300">
+                    {row.speed} km/h
+                  </td>
+                  <td className="px-4 py-3 text-sm text-gray-300">
+                    {row.timestamp
+                      ? new Date(row.timestamp).toLocaleString()
+                      : "—"}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
