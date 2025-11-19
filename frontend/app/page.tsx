@@ -33,35 +33,6 @@ export default function Home() {
   const [loading, setLoading] = useState<boolean>(true);
 
   /* ========================================================
-        EXPORT EXCEL
-  ======================================================== */
-  const handleExport = async () => {
-    try {
-      console.log("Export starting...");
-
-      const res = await fetch("http://localhost:3001/api/export/excel");
-
-      if (!res.ok) throw new Error("Failed response from backend");
-
-      const blob = await res.blob();
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "vehicle_report.xlsx";
-      link.click();
-
-      window.URL.revokeObjectURL(url);
-
-      console.log("Export success");
-    } catch (error) {
-      console.error("Export Excel Error:", error);
-      alert("❌ Gagal export Excel. Cek backend kamu.");
-    }
-  };
-
-  /* ========================================================
         FETCH VEHICLES (TABLE)
   ======================================================== */
   useEffect(() => {
@@ -196,7 +167,9 @@ export default function Home() {
                 />
                 <span>
                   {label}:{" "}
-                  <span className={connected ? "text-cyan-300" : "text-gray-500"}>
+                  <span
+                    className={connected ? "text-cyan-300" : "text-gray-500"}
+                  >
                     {connected ? "Connected" : "Disconnected"}
                   </span>
                 </span>
@@ -220,17 +193,8 @@ export default function Home() {
           <VehicleMap positions={vehiclePositions} />
         </div>
 
-        {/* TABLE + EXPORT */}
+        {/* TABLE */}
         <div className="bg-[#0B1120] border border-cyan-500/20 rounded-lg shadow-[0_0_10px_#00FFFF10] p-3">
-          <div className="flex justify-end mb-3">
-            <button
-              onClick={handleExport}
-              className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-md text-sm"
-            >
-              Export Excel
-            </button>
-          </div>
-
           <DataTable data={data} />
         </div>
 

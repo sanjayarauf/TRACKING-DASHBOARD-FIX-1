@@ -24,12 +24,51 @@ export default function DataTable({ data }: DataTableProps) {
     currentPage * itemsPerPage
   );
 
+  /* ========================================================
+        EXPORT EXCEL
+  ======================================================== */
+  const handleExport = async () => {
+    try {
+      console.log("Export starting...");
+
+      const res = await fetch("http://localhost:3001/api/export/excel");
+
+      if (!res.ok) throw new Error("Failed response from backend");
+
+      const blob = await res.blob();
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "vehicle_report.xlsx";
+      link.click();
+
+      window.URL.revokeObjectURL(url);
+
+      console.log("Export success");
+    } catch (error) {
+      console.error("Export Excel Error:", error);
+      alert("❌ Gagal export Excel. Cek backend kamu.");
+    }
+  };
+
   return (
     <div className="bg-[#0D1117] border border-[#1F2A37] rounded-lg shadow-md">
-      <div className="p-4 md:p-6 border-b border-[#1F2A37]">
+
+      {/* Header Section + Export Button */}
+      <div className="p-4 md:p-6 border-b border-[#1F2A37] flex justify-between items-center">
         <h2 className="text-lg font-semibold text-gray-100">Vehicle Table</h2>
+
+        <button
+          onClick={handleExport}
+          className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-md text-sm"
+        >
+          Export Excel
+        </button>
       </div>
 
+      {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[800px]">
           <thead className="bg-[#1F2A37] text-gray-200">
